@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<robot name="robbie" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find robbie)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find robbie)/urdf/robbie.gazebo.xacro"/>
+
+  <!-- ===================== Properties ===================== -->
+  <xacro:property name="chassis_length" value="0.40"/>
+  <xacro:property name="chassis_width"  value="0.30"/>
+  <xacro:property name="chassis_height" value="0.15"/>
+  <xacro:property name="chassis_mass"   value="5.0"/>
+  <xacro:property name="chassis_z"      value="0.09"/> <!-- chassis center height above wheel axle -->
+
+  <xacro:property name="wheel_radius" value="0.05"/>
+  <xacro:property name="wheel_width"  value="0.04"/>
+  <xacro:property name="wheel_mass"   value="0.5"/>
+  <xacro:property name="wheel_x"      value="0.13"/> <!-- +/- along x, front/rear -->
+  <xacro:property name="wheel_y"      value="0.18"/> <!-- +/- along y, left/right -->
+
+  <xacro:property name="lidar_radius" value="0.035"/>
+  <xacro:property name="lidar_height" value="0.04"/>
+  <xacro:property name="lidar_z"      value="0.19"/> <!-- above base_link origin -->
+
+  <xacro:property name="imu_z" value="0.05"/>
+
+  <!-- ===================== Inertia macros ===================== -->
+  <xacro:macro name="box_inertia" params="mass x y z">
+    <inertia
+      ixx="${mass/12.0*(y*y+z*z)}" ixy="0.0" ixz="0.0"
+      iyy="${mass/12.0*(x*x+z*z)}" iyz="0.0"
+      izz="${mass/12.0*(x*x+y*y)}"/>
+  </xacro:macro>
+
+  <xacro:macro name="cylinder_inertia" params="mass r h">
+    <inertia
+      ixx="${mass/12.0*(3*r*r+h*h)}" ixy="0.0" ixz="0.0"
+      iyy="${mass/12.0*(3*r*r+h*h)}" iyz="0.0"
+      izz="${mass/2.0*(r*r)}"/>
+  </xacro:macro>
+
+  <!-- ===================== base_link (chassis) ===================== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${chassis_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="chassis_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${chassis_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${chassis_z}" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <xacro:box_inertia mass="${chassis_mass}" x="${chassis_length}" y="${chassis_width}" z="${chassis_height}"/>
+    </inertial>
+  </link>
+
+  <!-- ===================== Wheel macro ===================== -->
+  <xacro:macro name="wheel" params="prefix x_pos y_pos">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <xacro:cylinder_inertia mass="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${x_pos} ${y_pos} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.1" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel prefix="front_left"  x_pos="${wheel_x}"  y_pos="${wheel_y}"/>
+  <xacro:wheel prefix="front_right" x_pos="${wheel_x}"  y_pos="${-wheel_y}"/>
+  <xacro:wheel prefix="rear_left"   x_pos="${-wheel_x}" y_pos="${wheel_y}"/>
+  <xacro:wheel prefix="rear_right"  x_pos="${-wheel_x}" y_pos="${-wheel_y}"/>
+
+  <!-- ===================== Lidar ===================== -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+      </geometry>
+      <material name="lidar_red"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.15"/>
+      <xacro:cylinder_inertia mass="0.15" r="${lidar_radius}" h="${lidar_height}"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${lidar_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===================== IMU ===================== -->
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.03 0.03 0.02"/>
+      </geometry>
+      <material name="imu_blue"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <xacro:box_inertia mass="0.05" x="0.03" y="0.03" z="0.02"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 ${imu_z}" rpy="0 0 0"/>
+  </joint>
+
+</robot>
