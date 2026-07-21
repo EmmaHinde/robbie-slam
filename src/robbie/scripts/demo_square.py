@@ -20,7 +20,7 @@ class SquareDemo(Node):
         self.declare_parameter('linear_speed', 0.3)   # m/s
         self.declare_parameter('angular_speed', 0.6)   # rad/s
         self.declare_parameter('side_duration', 3.0)   # s (forward leg)
-        self.declare_parameter('turn_duration', 2.6)   # s (~90 deg turn)
+        self.declare_parameter('turn_duration', 2.9)   # s (~90 deg turn)
 
         self.linear_speed = self.get_parameter('linear_speed').value
         self.angular_speed = self.get_parameter('angular_speed').value

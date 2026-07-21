@@ -37,7 +37,8 @@ amcl:
     z_max: 0.05
     z_rand: 0.5
     z_short: 0.05
-    scan_topic: scan
+    scan_topic: /scan
+    odom_topic: /odom
 
 bt_navigator:
   ros__parameters:
@@ -248,7 +249,7 @@ velocity_smoother:
     min_velocity: [-0.2, 0.0, -1.0]
     max_accel: [2.0, 0.0, 3.0]
     max_decel: [-2.0, 0.0, -3.0]
-    odom_topic: "odom"
+    odom_topic: /odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0

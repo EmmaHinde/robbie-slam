@@ -39,7 +39,7 @@ def generate_launch_description():
         description='Full path to the Gazebo (.sdf) world file'
     )
     use_sim_time_arg = DeclareLaunchArgument(
-        'use_sim_time', default_value='true',
+        'use_sim_time', default_value='True',
         description='Use simulation (Gazebo) clock'
     )
     robot_name_arg = DeclareLaunchArgument(
@@ -50,7 +50,7 @@ def generate_launch_description():
     y_arg = DeclareLaunchArgument('y', default_value='0.0')
     z_arg = DeclareLaunchArgument('z', default_value='0.08')
     rviz_arg = DeclareLaunchArgument(
-        'rviz', default_value='false',
+        'rviz', default_value='False',
         description='Launch RViz2 alongside the simulation'
     )
 

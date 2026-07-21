@@ -13,6 +13,7 @@ slam_toolbox:
     map_frame: map
     base_frame: base_link
     scan_topic: /scan
+    odom_topic: /odom
     use_map_saver: true
     mode: mapping  # "mapping" or "localization"
 
