@@ -5,10 +5,10 @@ plus RViz configured for setting nav goals.
 
 Two modes:
   1. Navigate while still building the map (no pre-saved map needed):
-       ros2 launch robbie navigation.launch.py slam:=true
+       ros2 launch robbie navigation.launch.py slam:=True
 
   2. Navigate against a previously saved map:
-       ros2 launch robbie navigation.launch.py slam:=false map:=/path/to/my_map.yaml
+       ros2 launch robbie navigation.launch.py slam:=False map:=/path/to/my_map.yaml
 
 Run gazebo.launch.py first, in a separate terminal, either way.
 """
